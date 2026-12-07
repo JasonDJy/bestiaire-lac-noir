@@ -1,8 +1,13 @@
 <script setup>
+import { useBestiaryStore } from '../stores/bestiary'
+
 // La carte reçoit UNE seule donnée : le monstre à afficher.
 const props = defineProps({
   creature: { type: Object, required: true },
 })
+
+// Accès aux gestes de la mémoire commune
+const store = useBestiaryStore()
 
 // Numéro sur deux chiffres, comme dans le template : 1 → « 01 »
 const number = String(props.creature.id).padStart(2, '0')
@@ -45,10 +50,10 @@ const number = String(props.creature.id).padStart(2, '0')
     </dl>
 
     <div class="mt-4 flex gap-2">
-      <!-- Le bouton change d'aspect selon l'état « favori » (branché au commit 9) -->
-      <button
+            <button
         v-if="creature.isFavorite"
         type="button"
+        @click="store.toggleFavorite(creature.id)"
         class="flex-1 border-2 border-sang bg-sang px-2 py-2 font-display text-lg tracking-widest text-papier"
       >
         ♥ En favori
@@ -56,6 +61,7 @@ const number = String(props.creature.id).padStart(2, '0')
       <button
         v-else
         type="button"
+        @click="store.toggleFavorite(creature.id)"
         class="flex-1 border-2 border-sang px-2 py-2 font-display text-lg tracking-widest text-sang hover:bg-sang hover:text-papier"
       >
         ♡ Ajouter aux favoris

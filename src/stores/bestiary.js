@@ -18,5 +18,12 @@ export const useBestiaryStore = defineStore('bestiary', () => {
   // ÉTAT : la seule donnée retenue. « Est favori » vit sur chaque créature.
   const creatures = ref(startingCreatures())
 
-  return { creatures }
+  // GESTES
+  // Ajoute ou retire un monstre des favoris
+  function toggleFavorite(id) {
+    const creature = creatures.value.find((c) => c.id === id)
+    if (creature) creature.isFavorite = !creature.isFavorite
+  }
+
+  return { creatures, toggleFavorite }
 })
