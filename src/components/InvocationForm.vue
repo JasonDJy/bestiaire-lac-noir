@@ -1,78 +1,78 @@
 <script setup>
-import { ref } from 'vue'
-import { useRouter } from 'vue-router'
-import { useBestiaryStore } from '../stores/bestiary'
+import { ref } from "vue";
+import { useRouter } from "vue-router";
+import { useBestiaryStore } from "../stores/bestiary";
 
-const store = useBestiaryStore()
-const router = useRouter()
+const store = useBestiaryStore();
+const router = useRouter();
 
 // Les types autorisés par le README
-const types = ['Lac', 'Marais', 'Spectre', 'Bête', 'Savant']
+const types = ["Lac", "Marais", "Spectre", "Bête", "Savant"];
 
 // La saisie reste LOCALE au formulaire : elle n'entre dans le store
 // qu'une fois validée.
 const form = ref({
-  name: '',
-  type: 'Lac',
+  name: "",
+  type: "Lac",
   hp: null,
   attack: null,
   defense: null,
-  legend: '',
-})
+  legend: "",
+});
 
 // Les messages d'erreur, un par champ (vide = pas d'erreur)
-const errors = ref({})
+const errors = ref({});
 
 // Vrai si la valeur est un nombre entier compris entre min et max
 function isIntegerBetween(value, min, max) {
-  return Number.isInteger(value) && value >= min && value <= max
+  return Number.isInteger(value) && value >= min && value <= max;
 }
 
 // Applique les règles du README et remplit les messages d'erreur.
 // Renvoie true si le formulaire est valide.
 function validate() {
-  const f = form.value
-  const found = {}
+  const f = form.value;
+  const found = {};
 
-  if (f.name === '') {
-    found.name = 'Le nom est obligatoire.'
+  if (f.name === "") {
+    found.name = "Le nom est obligatoire.";
   } else if (f.name.length < 2 || f.name.length > 30) {
-    found.name = 'Le nom doit faire entre 2 et 30 caractères.'
+    found.name = "Le nom doit faire entre 2 et 30 caractères.";
   }
 
   if (!types.includes(f.type)) {
-    found.type = 'Choisis un type dans la liste.'
+    found.type = "Choisis un type dans la liste.";
   }
 
   if (!isIntegerBetween(f.hp, 1, 200)) {
-    found.hp = 'Entre 1 et 200.'
+    found.hp = "Entre 1 et 200.";
   }
 
   if (!isIntegerBetween(f.attack, 0, 50)) {
-    found.attack = 'Entre 0 et 50.'
+    found.attack = "Entre 0 et 50.";
   }
 
   if (!isIntegerBetween(f.defense, 0, 50)) {
-    found.defense = 'Entre 0 et 50.'
+    found.defense = "Entre 0 et 50.";
   }
 
   if (f.legend.length > 80) {
-    found.legend = 'La légende ne peut pas dépasser 80 caractères.'
+    found.legend = "La légende ne peut pas dépasser 80 caractères.";
   }
 
-  errors.value = found
-  return Object.keys(found).length === 0
+  errors.value = found;
+  return Object.keys(found).length === 0;
 }
 
 function onSubmit() {
   // Formulaire invalide : on s'arrête là, rien n'est créé
-  if (!validate()) return
+  if (!validate()) return;
 
   // Le monstre validé entre dans la mémoire commune…
-  store.add({ ...form.value })
+  store.add({ ...form.value });
 
   // …puis on revient automatiquement à l'écran 1
-  router.push({ name: 'bestiaire' })
+  router.push({ name: "bestiaire" });
 }
 </script>
 
@@ -90,7 +90,9 @@ function onSubmit() {
     </span>
 
     <div>
-      <label for="nom" class="block font-display text-xl tracking-widest">Nom</label>
+      <label for="nom" class="block font-display text-xl tracking-widest"
+        >Nom</label
+      >
       <input
         id="nom"
         v-model.trim="form.name"
@@ -98,51 +100,71 @@ function onSubmit() {
         placeholder="Ex. : L'Ombre du ponton"
         class="w-full border-0 border-b-2 border-encre bg-transparent px-1 py-2 placeholder:text-encre/40 focus:border-sang focus:outline-none"
       />
-      <p v-if="errors.name" class="mt-1 text-base text-sang">⚠ {{ errors.name }}</p>
+      <p v-if="errors.name" class="mt-1 text-base text-sang">
+        ⚠ {{ errors.name }}
+      </p>
     </div>
 
     <div>
-      <label for="type" class="block font-display text-xl tracking-widest">Type</label>
+      <label for="type" class="block font-display text-xl tracking-widest"
+        >Type</label
+      >
       <select
         id="type"
         v-model="form.type"
         class="w-full border-0 border-b-2 border-encre bg-transparent px-1 py-2 focus:border-sang focus:outline-none"
       >
-        <option v-for="type in types" :key="type" :value="type">{{ type }}</option>
+        <option v-for="type in types" :key="type" :value="type">
+          {{ type }}
+        </option>
       </select>
-      <p v-if="errors.type" class="mt-1 text-base text-sang">⚠ {{ errors.type }}</p>
+      <p v-if="errors.type" class="mt-1 text-base text-sang">
+        ⚠ {{ errors.type }}
+      </p>
     </div>
 
     <div class="grid grid-cols-3 gap-4">
       <div>
-        <label for="pv" class="block font-display text-xl tracking-widest">♥ PV</label>
+        <label for="pv" class="block font-display text-xl tracking-widest"
+          >♥ PV</label
+        >
         <input
           id="pv"
           v-model.number="form.hp"
           type="number"
           class="w-full border-0 border-b-2 border-encre bg-transparent px-1 py-2 focus:border-sang focus:outline-none"
         />
-        <p v-if="errors.hp" class="mt-1 text-base text-sang">⚠ {{ errors.hp }}</p>
+        <p v-if="errors.hp" class="mt-1 text-base text-sang">
+          ⚠ {{ errors.hp }}
+        </p>
       </div>
       <div>
-        <label for="atk" class="block font-display text-xl tracking-widest">♠ Attaque</label>
+        <label for="atk" class="block font-display text-xl tracking-widest"
+          >♠ Attaque</label
+        >
         <input
           id="atk"
           v-model.number="form.attack"
           type="number"
           class="w-full border-0 border-b-2 border-encre bg-transparent px-1 py-2 focus:border-sang focus:outline-none"
         />
-        <p v-if="errors.attack" class="mt-1 text-base text-sang">⚠ {{ errors.attack }}</p>
+        <p v-if="errors.attack" class="mt-1 text-base text-sang">
+          ⚠ {{ errors.attack }}
+        </p>
       </div>
       <div>
-        <label for="def" class="block font-display text-xl tracking-widest">♦ Défense</label>
+        <label for="def" class="block font-display text-xl tracking-widest"
+          >♦ Défense</label
+        >
         <input
           id="def"
           v-model.number="form.defense"
           type="number"
           class="w-full border-0 border-b-2 border-encre bg-transparent px-1 py-2 focus:border-sang focus:outline-none"
         />
-        <p v-if="errors.defense" class="mt-1 text-base text-sang">⚠ {{ errors.defense }}</p>
+        <p v-if="errors.defense" class="mt-1 text-base text-sang">
+          ⚠ {{ errors.defense }}
+        </p>
       </div>
     </div>
 
@@ -157,7 +179,9 @@ function onSubmit() {
         placeholder="Une phrase qui fait frissonner…"
         class="w-full border-2 border-encre/40 bg-transparent px-2 py-2 placeholder:text-encre/40 focus:border-sang focus:outline-none"
       ></textarea>
-      <p v-if="errors.legend" class="mt-1 text-base text-sang">⚠ {{ errors.legend }}</p>
+      <p v-if="errors.legend" class="mt-1 text-base text-sang">
+        ⚠ {{ errors.legend }}
+      </p>
     </div>
 
     <div class="flex flex-wrap items-center gap-5">
@@ -167,7 +191,9 @@ function onSubmit() {
       >
         ☠ Invoquer
       </button>
-      <RouterLink to="/" class="text-encre/70 hover:text-sang">← Retour au bestiaire</RouterLink>
+      <RouterLink to="/" class="text-encre/70 hover:text-sang"
+        >← Retour au bestiaire</RouterLink
+      >
     </div>
   </form>
 </template>

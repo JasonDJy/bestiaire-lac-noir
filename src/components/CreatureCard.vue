@@ -1,16 +1,16 @@
 <script setup>
-import { useBestiaryStore } from '../stores/bestiary'
+import { useBestiaryStore } from "../stores/bestiary";
 
 // La carte reçoit UNE seule donnée : le monstre à afficher.
 const props = defineProps({
   creature: { type: Object, required: true },
-})
+});
 
 // Accès aux gestes de la mémoire commune
-const store = useBestiaryStore()
+const store = useBestiaryStore();
 
 // Numéro sur deux chiffres, comme dans le template : 1 → « 01 »
-const number = String(props.creature.id).padStart(2, '0')
+const number = String(props.creature.id).padStart(2, "0");
 </script>
 
 <template>
@@ -20,8 +20,12 @@ const number = String(props.creature.id).padStart(2, '0')
   >
     <header class="flex items-start justify-between gap-2">
       <div>
-        <p class="font-display text-sm tracking-widest text-encre/60">N° {{ number }}</p>
-        <h3 class="font-display text-3xl leading-none text-sang">{{ creature.name }}</h3>
+        <p class="font-display text-sm tracking-widest text-encre/60">
+          N° {{ number }}
+        </p>
+        <h3 class="font-display text-3xl leading-none text-sang">
+          {{ creature.name }}
+        </h3>
       </div>
       <span
         class="rotate-6 border-2 border-sang px-2 py-0.5 font-display text-base uppercase tracking-widest text-sang"
@@ -30,7 +34,10 @@ const number = String(props.creature.id).padStart(2, '0')
       </span>
     </header>
 
-    <p v-if="creature.legend" class="my-3 border-y border-encre/30 py-2 text-base italic">
+    <p
+      v-if="creature.legend"
+      class="my-3 border-y border-encre/30 py-2 text-base italic"
+    >
       « {{ creature.legend }} »
     </p>
 
@@ -41,16 +48,20 @@ const number = String(props.creature.id).padStart(2, '0')
       </div>
       <div class="border-2 border-encre p-1">
         <dt class="font-display text-sm tracking-widest">♠ Attaque</dt>
-        <dd class="font-display text-3xl leading-none">{{ creature.attack }}</dd>
+        <dd class="font-display text-3xl leading-none">
+          {{ creature.attack }}
+        </dd>
       </div>
       <div class="border-2 border-encre p-1">
         <dt class="font-display text-sm tracking-widest">♦ Défense</dt>
-        <dd class="font-display text-3xl leading-none">{{ creature.defense }}</dd>
+        <dd class="font-display text-3xl leading-none">
+          {{ creature.defense }}
+        </dd>
       </div>
     </dl>
 
     <div class="mt-4 flex gap-2">
-            <button
+      <button
         v-if="creature.isFavorite"
         type="button"
         @click="store.toggleFavorite(creature.id)"

@@ -1,7 +1,7 @@
 <script setup>
-import { useBestiaryStore } from '../stores/bestiary'
+import { useBestiaryStore } from "../stores/bestiary";
 
-const store = useBestiaryStore()
+const store = useBestiaryStore();
 </script>
 
 <template>
@@ -11,7 +11,9 @@ const store = useBestiaryStore()
     <div class="film absolute inset-y-0 left-0 w-6" aria-hidden="true"></div>
     <div class="film absolute inset-y-0 right-0 w-6" aria-hidden="true"></div>
 
-    <p class="font-display text-sm tracking-[0.4em] text-algue">SÉANCE DE MINUIT</p>
+    <p class="font-display text-sm tracking-[0.4em] text-algue">
+      SÉANCE DE MINUIT
+    </p>
     <h2 class="font-title text-3xl text-ocre">Mes favoris</h2>
     <hr class="my-4 border-papier/20" />
 
@@ -23,8 +25,12 @@ const store = useBestiaryStore()
         class="flex items-center justify-between gap-2"
       >
         <div>
-          <p class="font-display text-xl leading-5 text-ocre">{{ creature.name }}</p>
-          <p class="text-base text-papier/70">♥ {{ creature.hp }} · ♠ {{ creature.attack }}</p>
+          <p class="font-display text-xl leading-5 text-ocre">
+            {{ creature.name }}
+          </p>
+          <p class="text-base text-papier/70">
+            ♥ {{ creature.hp }} · ♠ {{ creature.attack }}
+          </p>
         </div>
         <button
           type="button"

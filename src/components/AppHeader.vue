@@ -1,35 +1,54 @@
 <script setup>
-import { useRoute } from 'vue-router'
+import { useRoute } from "vue-router";
+import { useBestiaryStore } from "../stores/bestiary";
+
+const store = useBestiaryStore();
 
 // La route active, pour mettre en évidence le bon lien
-const route = useRoute()
+const route = useRoute();
 
 // Style du lien actif (fond ocre) ou inactif (bordure claire), comme dans le template
 function linkClass(routeName) {
   return route.name === routeName
-    ? 'border-ocre bg-ocre text-encre'
-    : 'border-papier/70 hover:border-ocre hover:text-ocre'
+    ? "border-ocre bg-ocre text-encre"
+    : "border-papier/70 hover:border-ocre hover:text-ocre";
 }
 </script>
 
 <template>
   <header class="border-b-4 border-double border-papier/50 bg-abysse/70">
-    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-5">
+    <div
+      class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-5"
+    >
       <RouterLink to="/" class="block">
         <span class="block font-display text-sm tracking-[0.4em] text-algue">
           UNE SÉANCE DE MINUIT
         </span>
-        <span class="poster-title block font-title text-4xl text-ocre sm:text-5xl">
+        <span
+          class="poster-title block font-title text-4xl text-ocre sm:text-5xl"
+        >
           Le Bestiaire du Lac Noir
         </span>
       </RouterLink>
 
       <!-- Navigation entre les deux écrans, sans recharger la page -->
       <nav class="flex gap-3 font-display text-xl tracking-widest">
-        <RouterLink to="/" class="border-2 px-4 py-1" :class="linkClass('bestiaire')">
+        <RouterLink
+          to="/"
+          class="border-2 px-4 py-1"
+          :class="linkClass('bestiaire')"
+        >
           Bestiaire
+          <!-- Valeur déduite lue dans le store : aucun calcul ici -->
+          <span v-if="store.favoritesCount > 0"
+            >♥ {{ store.favoritesCount }}</span
+          >
         </RouterLink>
-        <RouterLink to="/invoquer" class="border-2 px-4 py-1" :class="linkClass('invocation')">
+        <RouterLink
+          to="/invoquer"
+          class="border-2 px-4 py-1"
+          :class="linkClass('invocation')"
+        >
           Invoquer
         </RouterLink>
       </nav>

@@ -1,10 +1,10 @@
 <script setup>
-import { useBestiaryStore } from '../stores/bestiary'
-import CreatureCard from './CreatureCard.vue'
+import { useBestiaryStore } from "../stores/bestiary";
+import CreatureCard from "./CreatureCard.vue";
 
 // On garde le store entier, sans le déstructurer, pour rester relié
 // aux données qui changent (voir le commit 9).
-const store = useBestiaryStore()
+const store = useBestiaryStore();
 </script>
 
 <template>
