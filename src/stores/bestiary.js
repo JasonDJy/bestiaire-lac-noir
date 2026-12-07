@@ -41,6 +41,13 @@ export const useBestiaryStore = defineStore('bestiary', () => {
     creatures.value = creatures.value.filter((c) => c.id !== id)
   }
 
+  // Ajoute un nouveau monstre (déjà validé par le formulaire).
+  // Identifiant unique : le plus grand id existant + 1 (ou 1 si la liste est vide).
+  function add(creature) {
+    const maxId = Math.max(0, ...creatures.value.map((c) => c.id))
+    creatures.value.push({ ...creature, id: maxId + 1, isFavorite: false })
+  }
+
   return {
     creatures,
     favorites,
@@ -50,5 +57,6 @@ export const useBestiaryStore = defineStore('bestiary', () => {
     averageAttack,
     toggleFavorite,
     remove,
+    add,
   }
 })

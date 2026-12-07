@@ -1,11 +1,16 @@
 <script setup>
 import { ref } from 'vue'
+import { useRouter } from 'vue-router'
+import { useBestiaryStore } from '../stores/bestiary'
+
+const store = useBestiaryStore()
+const router = useRouter()
 
 // Les types autorisés par le README
 const types = ['Lac', 'Marais', 'Spectre', 'Bête', 'Savant']
 
 // La saisie reste LOCALE au formulaire : elle n'entre dans le store
-// qu'une fois validée (commit 12c).
+// qu'une fois validée.
 const form = ref({
   name: '',
   type: 'Lac',
@@ -63,8 +68,11 @@ function onSubmit() {
   // Formulaire invalide : on s'arrête là, rien n'est créé
   if (!validate()) return
 
-  // Temporaire : l'ajout au store arrive au commit 12c
-  console.log('Formulaire valide :', { ...form.value })
+  // Le monstre validé entre dans la mémoire commune…
+  store.add({ ...form.value })
+
+  // …puis on revient automatiquement à l'écran 1
+  router.push({ name: 'bestiaire' })
 }
 </script>
 
