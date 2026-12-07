@@ -10,6 +10,11 @@ const router = createRouter({
       // Import dynamique : la vue est chargée seulement quand on visite la route
       component: () => import('../views/BestiaryView.vue'),
     },
+    {
+      path: '/invoquer',
+      name: 'invocation',
+      component: () => import('../views/InvocationView.vue'),
+    },
   ],
 })
 
