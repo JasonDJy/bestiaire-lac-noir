@@ -25,5 +25,11 @@ export const useBestiaryStore = defineStore('bestiary', () => {
     if (creature) creature.isFavorite = !creature.isFavorite
   }
 
-  return { creatures, toggleFavorite }
+    // Supprime un monstre du bestiaire. S'il était favori,
+  // il disparaît aussi des favoris, puisque l'information vit sur lui.
+  function remove(id) {
+    creatures.value = creatures.value.filter((c) => c.id !== id)
+  }
+
+  return { creatures, toggleFavorite, remove }
 })
