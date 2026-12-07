@@ -1,8 +1,13 @@
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { defineStore } from 'pinia'
 
+// Clé de sauvegarde dans le navigateur. Le « v1 » est la version du format :
+// si la forme des données change un jour, on passera à « v2 » et les anciennes
+// données seront simplement ignorées.
+const STORAGE_KEY = 'bestiaire-v1'
+
 // Les six monstres du README. C'est une fonction, pour obtenir une liste neuve
-// à chaque appel : on en aura besoin pour repartir de zéro (commit 13).
+// à chaque appel (utile pour repartir des valeurs de départ).
 function startingCreatures() {
   return [
     { id: 1, name: 'La Chose des roseaux', type: 'Marais', hp: 40, attack: 12, defense: 6, legend: "Ça bruisse dans les roseaux. Et ce n'est pas le vent.", isFavorite: false },
@@ -14,11 +19,51 @@ function startingCreatures() {
   ]
 }
 
-export const useBestiaryStore = defineStore('bestiary', () => {
-  // ÉTAT : la seule donnée retenue. « Est favori » vit sur chaque créature.
-  const creatures = ref(startingCreatures())
+// Vérifie qu'un objet a bien la forme d'une créature
+function isValidCreature(c) {
+  return (
+    c !== null &&
+    typeof c === 'object' &&
+    Number.isInteger(c.id) &&
+    typeof c.name === 'string' &&
+    typeof c.type === 'string' &&
+    typeof c.legend === 'string' &&
+    Number.isInteger(c.hp) &&
+    Number.isInteger(c.attack) &&
+    Number.isInteger(c.defense) &&
+    typeof c.isFavorite === 'boolean'
+  )
+}
 
-  // VALEURS DÉDUITES : toujours recalculées, jamais stockées
+// Lit la sauvegarde. Si elle est absente, illisible ou d'un ancien format,
+// on repart des monstres de départ au lieu de planter.
+function loadCreatures() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY)
+    if (saved === null) return startingCreatures() // mémoire vide
+
+    const data = JSON.parse(saved)
+    if (Array.isArray(data) && data.every(isValidCreature)) return data
+  } catch {
+    // JSON illisible : on ignore la sauvegarde
+  }
+  return startingCreatures() // données périmées ou abîmées
+}
+
+export const useBestiaryStore = defineStore('bestiary', () => {
+  // ÉTAT : la seule donnée retenue, relue depuis le navigateur au démarrage du store.
+  const creatures = ref(loadCreatures())
+
+  // SAUVEGARDE : à chaque changement (ajout, bannissement, favori…),
+  // on réécrit la liste dans le navigateur. « deep » surveille aussi
+  // les changements à l'intérieur de chaque créature (isFavorite).
+  watch(
+    creatures,
+    (value) => localStorage.setItem(STORAGE_KEY, JSON.stringify(value)),
+    { deep: true },
+  )
+
+  // VALEURS DÉDUITES : toujours recalculées, jamais stockées (ni sauvegardées)
   const favorites = computed(() => creatures.value.filter((c) => c.isFavorite))
   const favoritesCount = computed(() => favorites.value.length)
   const totalHp = computed(() => favorites.value.reduce((sum, c) => sum + c.hp, 0))
