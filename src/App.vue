@@ -14,8 +14,10 @@
     </div>
   </header>
 
-  <!-- Zone principale : accueillera les vues du routeur (commit 5) -->
-  <main class="mx-auto max-w-6xl px-4 py-10"></main>
+   <!-- Zone où le routeur affiche la vue de la route active -->
+  <main class="mx-auto max-w-6xl px-4 py-10">
+    <RouterView />
+  </main>
 
   <footer class="mt-20 border-t-4 border-double border-papier/50 bg-abysse/70 py-8 text-center">
     <p class="font-title text-3xl text-ocre">— Fin ? —</p>
