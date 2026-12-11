@@ -1,4 +1,12 @@
+<!--
+  App.vue — Composant racine
+  Il sert de cadre commun aux deux écrans : l'en-tête et le pied de page
+  restent affichés en permanence ; seul le contenu de <RouterView /> change
+  selon l'adresse. App.vue ne lit pas le store : il ne fait que la mise en page.
+-->
 <script setup>
+// Avec <script setup>, un composant importé est directement utilisable
+// dans le template, sans autre déclaration.
 import AppHeader from "./components/AppHeader.vue";
 </script>
 
@@ -8,9 +16,11 @@ import AppHeader from "./components/AppHeader.vue";
 
   <!-- Zone où le routeur affiche la vue de la route active -->
   <main class="mx-auto max-w-6xl px-4 py-10">
+    <!-- BestiaryView sur #/, InvocationView sur #/invoquer (voir router/index.js) -->
     <RouterView />
   </main>
 
+  <!-- Pied de page fixe, repris du template -->
   <footer
     class="mt-20 border-t-4 border-double border-papier/50 bg-abysse/70 py-8 text-center"
   >

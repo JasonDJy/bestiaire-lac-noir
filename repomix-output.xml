@@ -1,0 +1,1299 @@
+This file is a merged representation of the entire codebase, combined into a single document by Repomix.
+
+<file_summary>
+This section contains a summary of this file.
+
+<purpose>
+This file contains a packed representation of the entire repository's contents.
+It is designed to be easily consumable by AI systems for analysis, code review,
+or other automated processes.
+</purpose>
+
+<file_format>
+The content is organized as follows:
+1. This summary section
+2. Repository information
+3. Directory structure
+4. Repository files (if enabled)
+5. Multiple file entries, each consisting of:
+  - File path as an attribute
+  - Full contents of the file
+</file_format>
+
+<usage_guidelines>
+- This file should be treated as read-only. Any changes should be made to the
+  original repository files, not this packed version.
+- When processing this file, use the file path to distinguish
+  between different files in the repository.
+- Be aware that this file may contain sensitive information. Handle it with
+  the same level of security as you would the original repository.
+</usage_guidelines>
+
+<notes>
+- Some files may have been excluded based on .gitignore rules and Repomix's configuration
+- Binary files are not included in this packed representation. Please refer to the Repository Structure section for a complete list of file paths, including binary files
+- Files matching patterns in .gitignore are excluded
+- Files matching default ignore patterns are excluded
+- Files are sorted by Git change count (files with more changes are at the bottom)
+</notes>
+
+</file_summary>
+
+<directory_structure>
+public/
+  favicon.ico
+src/
+  assets/
+    main.css
+  components/
+    AppHeader.vue
+    CreatureCard.vue
+    CreaturesList.vue
+    FavoritesAside.vue
+    InvocationForm.vue
+  router/
+    index.js
+  stores/
+    bestiary.js
+  views/
+    BestiaryView.vue
+    InvocationView.vue
+  App.vue
+  main.js
+.gitignore
+index.html
+jsconfig.json
+package.json
+README.md
+vite.config.js
+</directory_structure>
+
+<files>
+This section contains the contents of the repository's files.
+
+<file path=".gitignore">
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+.DS_Store
+dist
+dist-ssr
+coverage
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+*.tsbuildinfo
+
+.eslintcache
+
+# Cypress
+/cypress/videos/
+/cypress/screenshots/
+
+# Vitest
+__screenshots__/
+
+# Vite
+*.timestamp-*-*.mjs
+</file>
+
+<file path="jsconfig.json">
+{
+  "compilerOptions": {
+    "paths": {
+      "@/*": ["./src/*"]
+    }
+  },
+  "exclude": ["node_modules", "dist"]
+}
+</file>
+
+<file path="README.md">
+# bestiaire-lac-noir
+
+This template should help get you started developing with Vue 3 in Vite.
+
+## Recommended IDE Setup
+
+[VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
+
+## Recommended Browser Setup
+
+- Chromium-based browsers (Chrome, Edge, Brave, etc.):
+  - [Vue.js devtools](https://chromewebstore.google.com/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd)
+  - [Turn on Custom Object Formatter in Chrome DevTools](http://bit.ly/object-formatters)
+- Firefox:
+  - [Vue.js devtools](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/)
+  - [Turn on Custom Object Formatter in Firefox DevTools](https://fxdx.dev/firefox-devtools-custom-object-formatters/)
+
+## Customize configuration
+
+See [Vite Configuration Reference](https://vite.dev/config/).
+
+## Project Setup
+
+```sh
+npm install
+```
+
+### Compile and Hot-Reload for Development
+
+```sh
+npm run dev
+```
+
+### Compile and Minify for Production
+
+```sh
+npm run build
+```
+</file>
+
+<file path="src/components/AppHeader.vue">
+<!--
+  AppHeader.vue — L'en-tête, affiché sur les deux écrans (placé dans App.vue)
+  Responsabilités :
+    - afficher le titre de l'application (lien vers l'écran 1) ;
+    - permettre de passer d'un écran à l'autre sans recharger la page ;
+    - (bonus) afficher le nombre de favoris, lu dans le store.
+-->
+<script setup>
+import { useRoute } from "vue-router";
+import { useBestiaryStore } from "../stores/bestiary";
+
+// La mémoire commune : on y lit le nombre de favoris (valeur déduite)
+const store = useBestiaryStore();
+
+// La route active, pour mettre en évidence le bon lien
+const route = useRoute();
+
+// Style du lien actif (fond ocre) ou inactif (bordure claire), comme dans le template
+// routeName : le nom donné à la route dans router/index.js ("bestiaire" ou "invocation")
+function linkClass(routeName) {
+  return route.name === routeName
+    ? "border-ocre bg-ocre text-encre"
+    : "border-papier/70 hover:border-ocre hover:text-ocre";
+}
+</script>
+
+<template>
+  <header class="border-b-4 border-double border-papier/50 bg-abysse/70">
+    <div
+      class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-5"
+    >
+      <!-- Le titre ramène à l'écran 1. RouterLink change d'écran sans recharger la page -->
+      <RouterLink to="/" class="block">
+        <span class="block font-display text-sm tracking-[0.4em] text-algue">
+          UNE SÉANCE DE MINUIT
+        </span>
+        <span
+          class="poster-title block font-title text-4xl text-ocre sm:text-5xl"
+        >
+          Le Bestiaire du Lac Noir
+        </span>
+      </RouterLink>
+
+      <!-- Navigation entre les deux écrans, sans recharger la page -->
+      <nav class="flex gap-3 font-display text-xl tracking-widest">
+        <!-- :class ajoute le style « actif » ou « inactif » calculé par linkClass() -->
+        <RouterLink
+          to="/"
+          class="border-2 px-4 py-1"
+          :class="linkClass('bestiaire')"
+        >
+          Bestiaire
+          <!-- Valeur déduite lue dans le store : aucun calcul ici -->
+          <!-- (bonus) affiché seulement s'il y a au moins un favori -->
+          <span v-if="store.favoritesCount > 0"
+            >♥ {{ store.favoritesCount }}</span
+          >
+        </RouterLink>
+        <RouterLink
+          to="/invoquer"
+          class="border-2 px-4 py-1"
+          :class="linkClass('invocation')"
+        >
+          Invoquer
+        </RouterLink>
+      </nav>
+    </div>
+  </header>
+</template>
+</file>
+
+<file path="index.html">
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" href="/favicon.ico" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Titre de l'onglet du navigateur -->
+    <title>Le Bestiaire du Lac Noir</title>
+    <!-- Les trois polices du template (Google Fonts) : Bebas Neue, Creepster, Special Elite -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Creepster&family=Special+Elite&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <!-- Classes Tailwind par défaut de toute la page : police « machine à écrire », couleur papier -->
+  <body class="min-h-screen font-type text-lg text-papier">
+    <!-- Vue affiche toute l'application dans cette balise (voir app.mount("#app") dans main.js) -->
+    <div id="app"></div>
+    <!-- Point d'entrée JavaScript de l'application -->
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
+</file>
+
+<file path="vite.config.js">
+// =============================================================================
+// vite.config.js — Configuration de Vite, l'outil qui lance le serveur de
+// développement (npm run dev) et fabrique la version de production (npm run build).
+// =============================================================================
+
+import { fileURLToPath, URL } from 'node:url'
+
+import { defineConfig } from 'vite'
+import vue from '@vitejs/plugin-vue'
+import vueDevTools from 'vite-plugin-vue-devtools'
+// Plugin Tailwind : génère le CSS au moment du build, avec seulement les classes utilisées
+import tailwindcss from '@tailwindcss/vite'
+
+// https://vite.dev/config/
+export default defineConfig({
+  plugins: [
+    // Compile les composants monofichiers (.vue)
+    vue(),
+    // Outils de développement Vue (bouton en bas de page) : actifs seulement avec npm run dev
+    vueDevTools(),
+    // Branche Tailwind dans la chaîne de fabrication (voir aussi @import dans main.css)
+    tailwindcss(),   
+  ],
+  // Alias : « @ » désigne le dossier src (ex. : import ... from '@/stores/bestiary')
+  resolve: {
+    alias: {
+      '@': fileURLToPath(new URL('./src', import.meta.url)),
+    },
+  },
+})
+</file>
+
+<file path="src/assets/main.css">
+/* =============================================================================
+   main.css — Styles globaux de l'application (importé une seule fois dans main.js)
+   1. Tailwind et le thème du template (couleurs, polices) ;
+   2. le décor : fond, grain de pellicule, vignettage ;
+   3. trois classes réutilisables : .paper, .film, .poster-title.
+   ============================================================================= */
+
+/* Charge Tailwind (traité au build par le plugin @tailwindcss/vite, voir vite.config.js) */
+@import "tailwindcss";
+
+/* Thème du template : polices et couleurs personnalisées */
+/* @theme (Tailwind v4) : équivalent du tailwind.config du template.
+   Chaque variable crée des classes : --font-title → font-title,
+   --color-ocre → text-ocre, bg-ocre, border-ocre, etc. */
+@theme {
+  --font-title: "Creepster", cursive;
+  --font-display: "Bebas Neue", sans-serif;
+  --font-type: "Special Elite", monospace;
+
+  --color-abysse: #050b0a;
+  --color-lac: #0d1f1c;
+  --color-marais: #1f4a42;
+  --color-algue: #6f9a5f;
+  --color-papier: #e8dcb8;
+  --color-encre: #2a1c10;
+  --color-sang: #a31d1d;
+  --color-ocre: #d9a441;
+}
+
+/* Fond de la page : dégradé vert-noir, fixe pendant le défilement */
+body {
+  background: radial-gradient(
+    ellipse at 50% -10%,
+    #1f4a42 0%,
+    #0d1f1c 45%,
+    #050b0a 100%
+  );
+  background-attachment: fixed;
+}
+
+/* Grain de pellicule */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  opacity: 0.22;
+  mix-blend-mode: screen;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 -.3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23n%29'/%3E%3C/svg%3E");
+}
+
+/* Vignettage de l'écran de cinéma */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 51;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at center,
+    transparent 55%,
+    rgba(0, 0, 0, 0.65) 100%
+  );
+}
+
+/* Léger scintillement du grain, désactivé si l'utilisateur
+   a demandé à réduire les animations dans son système */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes flicker {
+    0%,
+    100% {
+      opacity: 0.22;
+    }
+    50% {
+      opacity: 0.3;
+    }
+  }
+  body::before {
+    animation: flicker 5s ease-in-out infinite;
+  }
+}
+
+/* Papier jauni (cartes, formulaire) */
+.paper {
+  background-color: #e8dcb8;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35  0 0 0 0 .25  0 0 0 0 .12  0 0 0 .5 -.1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23n%29'/%3E%3C/svg%3E");
+}
+
+/* Bords de pellicule (résumé des favoris) */
+.film {
+  background-color: #14120f;
+  background-image: radial-gradient(
+    circle,
+    rgba(232, 220, 184, 0.75) 4px,
+    transparent 5px
+  );
+  background-size: 20px 24px;
+  background-position: center;
+}
+
+.poster-title {
+  text-shadow: 3px 3px 0 #a31d1d;
+}
+</file>
+
+<file path="src/components/CreaturesList.vue">
+<!--
+  CreaturesList.vue — La grille des monstres (écran 1)
+  Responsabilité : parcourir la liste des créatures du store et confier
+  chacune à une carte (CreatureCard). Elle ne reçoit rien de son parent :
+  elle lit directement la mémoire commune.
+-->
+<script setup>
+import { useBestiaryStore } from "../stores/bestiary";
+import CreatureCard from "./CreatureCard.vue";
+
+// On garde le store entier, sans le déstructurer, pour rester relié
+// aux données qui changent (voir le commit 9).
+// Exemple : `const { creatures } = store` donnerait une « photo » figée ;
+// après un bannissement (qui remplace la liste), l'écran ne bougerait plus.
+const store = useBestiaryStore();
+</script>
+
+<template>
+  <div class="lg:col-span-2">
+    <!-- En-tête de la liste : titre + nombre de créatures (mis à jour tout seul) -->
+    <div class="mb-8 flex items-end justify-between">
+      <h1 class="poster-title font-title text-4xl text-ocre">Bestiaire</h1>
+      <p class="font-display text-xl tracking-widest text-algue">
+        {{ store.creatures.length }} créatures à l'affiche
+      </p>
+    </div>
+
+    <div class="grid gap-8 sm:grid-cols-2">
+      <!-- :key = l'id unique : Vue sait ainsi quelle carte correspond à quel monstre -->
+      <!-- v-for : une carte par créature du store -->
+      <!-- :creature : la SEULE donnée transmise à la carte, le monstre lui-même -->
+      <CreatureCard
+        v-for="creature in store.creatures"
+        :key="creature.id"
+        :creature="creature"
+      />
+    </div>
+  </div>
+</template>
+</file>
+
+<file path="src/components/FavoritesAside.vue">
+<!--
+  FavoritesAside.vue — Le résumé des favoris (écran 1, colonne de droite)
+  Responsabilités :
+    - lister les favoris (ou afficher un message s'il n'y en a aucun) ;
+    - permettre de retirer un favori depuis le résumé ;
+    - afficher le nombre de favoris, les totaux et l'attaque moyenne.
+  Tous les chiffres sont des valeurs déduites calculées dans le store :
+  ce composant ne fait que les afficher.
+-->
+<script setup>
+import { useBestiaryStore } from "../stores/bestiary";
+
+// La mémoire commune : favoris, valeurs calculées et geste toggleFavorite
+const store = useBestiaryStore();
+</script>
+
+<template>
+  <!-- lg:sticky : sur grand écran, le résumé reste visible quand on fait défiler la liste -->
+  <aside
+    class="relative h-fit border-y-4 border-abysse bg-abysse/80 px-9 py-5 lg:sticky lg:top-6"
+  >
+    <!-- Les deux bords de pellicule (purement décoratifs, ignorés par les lecteurs d'écran) -->
+    <div class="film absolute inset-y-0 left-0 w-6" aria-hidden="true"></div>
+    <div class="film absolute inset-y-0 right-0 w-6" aria-hidden="true"></div>
+
+    <p class="font-display text-sm tracking-[0.4em] text-algue">
+      SÉANCE DE MINUIT
+    </p>
+    <h2 class="font-title text-3xl text-ocre">Mes favoris</h2>
+    <hr class="my-4 border-papier/20" />
+
+    <!-- La liste des favoris, ou un message s'il n'y en a aucun -->
+    <!-- v-if / v-else : la liste s'il y a au moins un favori, sinon le message -->
+    <ul v-if="store.favoritesCount > 0" class="space-y-3">
+      <!-- Une ligne par favori : nom, PV et attaque, et un bouton pour le retirer -->
+      <li
+        v-for="creature in store.favorites"
+        :key="creature.id"
+        class="flex items-center justify-between gap-2"
+      >
+        <div>
+          <p class="font-display text-xl leading-5 text-ocre">
+            {{ creature.name }}
+          </p>
+          <p class="text-base text-papier/70">
+            ♥ {{ creature.hp }} · ♠ {{ creature.attack }}
+          </p>
+        </div>
+        <!-- Retirer des favoris : même geste que sur la carte (toggleFavorite) -->
+        <!-- aria-label : texte lu par les lecteurs d'écran à la place du « ✕ » -->
+        <button
+          type="button"
+          :aria-label="`Retirer ${creature.name} des favoris`"
+          @click="store.toggleFavorite(creature.id)"
+          class="border border-papier/40 px-2 text-papier/70 hover:border-sang hover:text-sang"
+        >
+          ✕
+        </button>
+      </li>
+    </ul>
+
+    <p v-else class="text-papier/70">
+      Aucun favori pour l'instant. Qui oses-tu inviter à la séance ?
+    </p>
+
+    <!-- Les chiffres du résumé : valeurs déduites calculées dans le store -->
+    <dl class="mt-6 space-y-2 border-t-2 border-papier/20 pt-4">
+      <div class="flex justify-between font-display text-xl tracking-widest">
+        <dt>FAVORIS</dt>
+        <dd class="text-ocre">{{ store.favoritesCount }}</dd>
+      </div>
+      <div class="flex justify-between font-display text-xl tracking-widest">
+        <dt>PV TOTAUX</dt>
+        <dd class="text-ocre">{{ store.totalHp }}</dd>
+      </div>
+      <div class="flex justify-between font-display text-xl tracking-widest">
+        <dt>ATTAQUE TOTALE</dt>
+        <dd class="text-ocre">{{ store.totalAttack }}</dd>
+      </div>
+      <div class="flex justify-between font-display text-xl tracking-widest">
+        <dt>ATTAQUE MOYENNE</dt>
+        <!-- Toujours une décimale, comme demandé : 15 → « 15.0 » -->
+        <!-- Le store garde le vrai nombre ; la mise en forme se fait ici, à l'affichage -->
+        <dd class="text-ocre">{{ store.averageAttack.toFixed(1) }}</dd>
+      </div>
+    </dl>
+  </aside>
+</template>
+</file>
+
+<file path="src/router/index.js">
+// =============================================================================
+// router/index.js — Le routeur : associe chaque adresse à une vue (un écran)
+// -----------------------------------------------------------------------------
+// Deux routes, une par écran :
+//   #/          → BestiaryView   (la liste des monstres + le résumé des favoris)
+//   #/invoquer  → InvocationView (le formulaire d'invocation)
+// Les deux vues sont chargées à la demande : chacune est un fichier JavaScript
+// séparé, téléchargé seulement à la première visite de sa route.
+// =============================================================================
+
+import { createRouter, createWebHashHistory } from "vue-router";
+
+const router = createRouter({
+  // Mode hash (#) : compatible avec un hébergement statique comme Vercel
+  // Tout ce qui suit le « # » est géré par Vue, dans le navigateur : le serveur
+  // ne reçoit jamais que la demande de index.html. Recharger la page sur
+  // #/invoquer fonctionne donc toujours (pas d'erreur 404 côté serveur).
+  history: createWebHashHistory(),
+  routes: [
+    {
+      path: "/",
+      // Le nom de la route sert à naviguer sans écrire l'adresse en dur,
+      // par exemple router.push({ name: "bestiaire" }) dans le formulaire.
+      name: "bestiaire",
+      // Import dynamique : la vue est chargée seulement quand on visite la route
+      component: () => import("../views/BestiaryView.vue"),
+    },
+    {
+      path: "/invoquer",
+      name: "invocation",
+      // Même principe : ce fichier n'est téléchargé qu'à la première visite
+      // de l'écran 2 (visible dans l'onglet « Réseau » du navigateur).
+      component: () => import("../views/InvocationView.vue"),
+    },
+  ],
+});
+
+export default router;
+</file>
+
+<file path="src/views/BestiaryView.vue">
+<!--
+  BestiaryView.vue — Écran 1 (route #/)
+  Rôle : assembler l'écran, rien de plus. La vue ne lit pas le store et ne
+  transmet aucune donnée : chacun de ses deux composants va lui-même chercher
+  ce dont il a besoin dans la mémoire commune (le store Pinia).
+  Cette vue est chargée à la demande (voir router/index.js).
+-->
+<script setup>
+import CreaturesList from "../components/CreaturesList.vue";
+import FavoritesAside from "../components/FavoritesAside.vue";
+</script>
+
+<template>
+  <!-- Écran 1 : la vue assemble ses deux zones -->
+  <!-- Grille : la liste occupe 2 colonnes sur 3, le résumé la 3e (sur grand écran) -->
+  <section id="bestiaire" class="grid gap-10 lg:grid-cols-3">
+    <!-- Zone 1 : les cartes des monstres -->
+    <CreaturesList />
+    <!-- Zone 2 : le résumé des favoris (liste, totaux, moyenne) -->
+    <FavoritesAside />
+  </section>
+</template>
+</file>
+
+<file path="src/views/InvocationView.vue">
+<!--
+  InvocationView.vue — Écran 2 (route #/invoquer)
+  Rôle : afficher le titre de l'écran et le formulaire. Toute la logique
+  (saisie, validation, ajout au store) est dans InvocationForm.vue.
+  Cette vue est chargée à la demande : son fichier n'est téléchargé
+  qu'à la première visite de #/invoquer.
+-->
+<script setup>
+import InvocationForm from "../components/InvocationForm.vue";
+</script>
+
+<template>
+  <!-- Écran 2 : le titre et le formulaire -->
+  <section id="invocation" class="mx-auto max-w-xl">
+    <h1 class="poster-title mb-8 font-title text-4xl text-ocre">
+      Invoquer une créature
+    </h1>
+    <InvocationForm />
+  </section>
+</template>
+</file>
+
+<file path="src/components/CreatureCard.vue">
+<!--
+  CreatureCard.vue — La carte d'un monstre (répétée une fois par créature)
+  Responsabilités :
+    - afficher les informations d'UNE créature, reçue de CreaturesList ;
+    - offrir les boutons « favori » et « bannir ».
+  Les boutons appellent directement les gestes du store avec l'id du monstre :
+  la carte n'émet aucun événement vers son parent et ne modifie jamais
+  la prop qu'elle reçoit.
+-->
+<script setup>
+import { useBestiaryStore } from "../stores/bestiary";
+
+// La carte reçoit UNE seule donnée : le monstre à afficher.
+// required: true → Vue avertit (en développement) si la prop est oubliée.
+const props = defineProps({
+  creature: { type: Object, required: true },
+});
+
+// Accès aux gestes de la mémoire commune
+const store = useBestiaryStore();
+
+// Numéro sur deux chiffres, comme dans le template : 1 → « 01 »
+// Calculé une seule fois : l'id d'un monstre ne change jamais.
+const number = String(props.creature.id).padStart(2, "0");
+</script>
+
+<template>
+  <!-- La carte « papier jauni ». Les cartes sont légèrement inclinées,
+       une fois à gauche (id impair), une fois à droite (id pair), comme dans le template -->
+  <article
+    class="paper border-[6px] border-double border-encre p-4 text-encre shadow-[8px_8px_0_0_rgba(0,0,0,0.6)] transition hover:-translate-y-1 hover:rotate-0"
+    :class="creature.id % 2 ? '-rotate-1' : 'rotate-1'"
+  >
+    <!-- En-tête : numéro, nom et tampon du type -->
+    <header class="flex items-start justify-between gap-2">
+      <div>
+        <p class="font-display text-sm tracking-widest text-encre/60">
+          N° {{ number }}
+        </p>
+        <h3 class="font-display text-3xl leading-none text-sang">
+          {{ creature.name }}
+        </h3>
+      </div>
+      <span
+        class="rotate-6 border-2 border-sang px-2 py-0.5 font-display text-base uppercase tracking-widest text-sang"
+      >
+        {{ creature.type }}
+      </span>
+    </header>
+
+    <!-- La légende est facultative : la ligne n'apparaît que si elle existe -->
+    <p
+      v-if="creature.legend"
+      class="my-3 border-y border-encre/30 py-2 text-base italic"
+    >
+      « {{ creature.legend }} »
+    </p>
+
+    <!-- Les trois statistiques du monstre -->
+    <dl class="grid grid-cols-3 gap-2 text-center">
+      <div class="border-2 border-encre p-1">
+        <dt class="font-display text-sm tracking-widest">♥ PV</dt>
+        <dd class="font-display text-3xl leading-none">{{ creature.hp }}</dd>
+      </div>
+      <div class="border-2 border-encre p-1">
+        <dt class="font-display text-sm tracking-widest">♠ Attaque</dt>
+        <dd class="font-display text-3xl leading-none">
+          {{ creature.attack }}
+        </dd>
+      </div>
+      <div class="border-2 border-encre p-1">
+        <dt class="font-display text-sm tracking-widest">♦ Défense</dt>
+        <dd class="font-display text-3xl leading-none">
+          {{ creature.defense }}
+        </dd>
+      </div>
+    </dl>
+
+    <!-- Les boutons d'action -->
+    <div class="mt-4 flex gap-2">
+      <!-- Bouton favori : deux aspects selon l'état (v-if / v-else).
+           Dans les deux cas, le clic bascule l'état via le geste du store. -->
+      <button
+        v-if="creature.isFavorite"
+        type="button"
+        @click="store.toggleFavorite(creature.id)"
+        class="flex-1 border-2 border-sang bg-sang px-2 py-2 font-display text-lg tracking-widest text-papier"
+      >
+        ♥ En favori
+      </button>
+      <button
+        v-else
+        type="button"
+        @click="store.toggleFavorite(creature.id)"
+        class="flex-1 border-2 border-sang px-2 py-2 font-display text-lg tracking-widest text-sang hover:bg-sang hover:text-papier"
+      >
+        ♡ Ajouter aux favoris
+      </button>
+
+      <!-- Bannir : supprime le monstre du bestiaire (et donc aussi des favoris) -->
+      <button
+        type="button"
+        @click="store.remove(creature.id)"
+        class="border-2 border-encre/50 px-2 py-2 font-display text-lg tracking-widest text-encre/60 hover:border-sang hover:text-sang"
+      >
+        ✕ Bannir
+      </button>
+    </div>
+  </article>
+</template>
+</file>
+
+<file path="src/components/InvocationForm.vue">
+<!--
+  InvocationForm.vue — Le formulaire d'invocation (écran 2)
+  Responsabilités :
+    1. relier chaque champ à la saisie (v-model) ;
+    2. vérifier la saisie avec les règles du README et afficher les erreurs ;
+    3. si tout est valide : ajouter le monstre au store, puis revenir à l'écran 1.
+  Déroulé d'une invocation : clic sur « Invoquer » → onSubmit() → validate()
+  → (si valide) store.add() → router.push() vers l'écran 1.
+-->
+<script setup>
+import { ref } from "vue";
+import { useRouter } from "vue-router";
+import { useBestiaryStore } from "../stores/bestiary";
+
+// La mémoire commune (pour le geste add) et le routeur (pour changer d'écran)
+const store = useBestiaryStore();
+const router = useRouter();
+
+// Les types autorisés par le README
+// Sert à la fois à générer les <option> du menu et à valider le choix.
+const types = ["Lac", "Marais", "Spectre", "Bête", "Savant"];
+
+// La saisie reste LOCALE au formulaire : elle n'entre dans le store
+// qu'une fois validée.
+// Les nombres valent null au départ : les champs s'affichent vides.
+const form = ref({
+  name: "",
+  type: "Lac",
+  hp: null,
+  attack: null,
+  defense: null,
+  legend: "",
+});
+
+// Les messages d'erreur, un par champ (vide = pas d'erreur)
+// Exemple après un envoi invalide : { name: "Le nom est obligatoire.", hp: "Entre 1 et 200." }
+const errors = ref({});
+
+// Vrai si la valeur est un nombre entier compris entre min et max
+// Number.isInteger refuse aussi les champs vides ("" ou null) et les décimales.
+function isIntegerBetween(value, min, max) {
+  return Number.isInteger(value) && value >= min && value <= max;
+}
+
+// Applique les règles du README et remplit les messages d'erreur.
+// Renvoie true si le formulaire est valide.
+function validate() {
+  const f = form.value;
+  // Les erreurs trouvées pendant cette vérification (on repart de zéro à chaque envoi)
+  const found = {};
+
+  // Nom : obligatoire, de 2 à 30 caractères (les espaces autour sont déjà retirés par .trim)
+  if (f.name === "") {
+    found.name = "Le nom est obligatoire.";
+  } else if (f.name.length < 2 || f.name.length > 30) {
+    found.name = "Le nom doit faire entre 2 et 30 caractères.";
+  }
+
+  // Type : doit faire partie de la liste autorisée
+  if (!types.includes(f.type)) {
+    found.type = "Choisis un type dans la liste.";
+  }
+
+  // PV : nombre entier entre 1 et 200
+  if (!isIntegerBetween(f.hp, 1, 200)) {
+    found.hp = "Entre 1 et 200.";
+  }
+
+  // Attaque et défense : nombres entiers entre 0 et 50
+  if (!isIntegerBetween(f.attack, 0, 50)) {
+    found.attack = "Entre 0 et 50.";
+  }
+
+  if (!isIntegerBetween(f.defense, 0, 50)) {
+    found.defense = "Entre 0 et 50.";
+  }
+
+  // Légende : facultative, mais 80 caractères maximum
+  if (f.legend.length > 80) {
+    found.legend = "La légende ne peut pas dépasser 80 caractères.";
+  }
+
+  // On remplace les anciennes erreurs : un champ corrigé perd son message
+  errors.value = found;
+  // Valide = aucune erreur trouvée
+  return Object.keys(found).length === 0;
+}
+
+// Appelée à l'envoi du formulaire (bouton « Invoquer » ou touche Entrée)
+function onSubmit() {
+  // Formulaire invalide : on s'arrête là, rien n'est créé
+  if (!validate()) return;
+
+  // Le monstre validé entre dans la mémoire commune…
+  // { ...form.value } envoie une COPIE de la saisie : le store garde son propre objet.
+  // C'est le store qui ajoute l'id unique et isFavorite: false.
+  store.add({ ...form.value });
+
+  // …puis on revient automatiquement à l'écran 1
+  router.push({ name: "bestiaire" });
+}
+</script>
+
+<template>
+  <!-- .prevent empêche l'envoi classique (qui rechargerait la page) -->
+  <!-- novalidate désactive les bulles d'erreur du navigateur : nos propres messages s'affichent à la place -->
+  <form
+    @submit.prevent="onSubmit"
+    novalidate
+    class="paper relative space-y-6 border-[6px] border-double border-encre p-7 text-encre shadow-[8px_8px_0_0_rgba(0,0,0,0.6)]"
+  >
+    <!-- Tampon décoratif, repris du template -->
+    <span
+      class="absolute -top-5 right-4 rotate-6 border-4 border-sang bg-papier px-3 py-1 font-display text-xl tracking-widest text-sang"
+    >
+      DOSSIER CONFIDENTIEL
+    </span>
+
+    <!-- Champ « Nom » : v-model relie le champ à form.name ; .trim retire les espaces autour -->
+    <div>
+      <label for="nom" class="block font-display text-xl tracking-widest"
+        >Nom</label
+      >
+      <input
+        id="nom"
+        v-model.trim="form.name"
+        type="text"
+        placeholder="Ex. : L'Ombre du ponton"
+        class="w-full border-0 border-b-2 border-encre bg-transparent px-1 py-2 placeholder:text-encre/40 focus:border-sang focus:outline-none"
+      />
+      <!-- Message d'erreur affiché sous le champ, seulement s'il y en a un -->
+      <p v-if="errors.name" class="mt-1 text-base text-sang">
+        ⚠ {{ errors.name }}
+      </p>
+    </div>
+
+    <!-- Champ « Type » : une option par type autorisé (générées avec v-for) -->
+    <div>
+      <label for="type" class="block font-display text-xl tracking-widest"
+        >Type</label
+      >
+      <select
+        id="type"
+        v-model="form.type"
+        class="w-full border-0 border-b-2 border-encre bg-transparent px-1 py-2 focus:border-sang focus:outline-none"
+      >
+        <option v-for="type in types" :key="type" :value="type">
+          {{ type }}
+        </option>
+      </select>
+      <p v-if="errors.type" class="mt-1 text-base text-sang">
+        ⚠ {{ errors.type }}
+      </p>
+    </div>
+
+    <!-- Les trois statistiques, côte à côte.
+         .number convertit la saisie en nombre (sinon "50" resterait du texte) -->
+    <div class="grid grid-cols-3 gap-4">
+      <div>
+        <label for="pv" class="block font-display text-xl tracking-widest"
+          >♥ PV</label
+        >
+        <input
+          id="pv"
+          v-model.number="form.hp"
+          type="number"
+          class="w-full border-0 border-b-2 border-encre bg-transparent px-1 py-2 focus:border-sang focus:outline-none"
+        />
+        <p v-if="errors.hp" class="mt-1 text-base text-sang">
+          ⚠ {{ errors.hp }}
+        </p>
+      </div>
+      <div>
+        <label for="atk" class="block font-display text-xl tracking-widest"
+          >♠ Attaque</label
+        >
+        <input
+          id="atk"
+          v-model.number="form.attack"
+          type="number"
+          class="w-full border-0 border-b-2 border-encre bg-transparent px-1 py-2 focus:border-sang focus:outline-none"
+        />
+        <p v-if="errors.attack" class="mt-1 text-base text-sang">
+          ⚠ {{ errors.attack }}
+        </p>
+      </div>
+      <div>
+        <label for="def" class="block font-display text-xl tracking-widest"
+          >♦ Défense</label
+        >
+        <input
+          id="def"
+          v-model.number="form.defense"
+          type="number"
+          class="w-full border-0 border-b-2 border-encre bg-transparent px-1 py-2 focus:border-sang focus:outline-none"
+        />
+        <p v-if="errors.defense" class="mt-1 text-base text-sang">
+          ⚠ {{ errors.defense }}
+        </p>
+      </div>
+    </div>
+
+    <!-- Champ « Légende » (facultatif) -->
+    <div>
+      <label for="legende" class="block font-display text-xl tracking-widest">
+        Légende (facultatif)
+      </label>
+      <textarea
+        id="legende"
+        v-model.trim="form.legend"
+        rows="3"
+        placeholder="Une phrase qui fait frissonner…"
+        class="w-full border-2 border-encre/40 bg-transparent px-2 py-2 placeholder:text-encre/40 focus:border-sang focus:outline-none"
+      ></textarea>
+      <p v-if="errors.legend" class="mt-1 text-base text-sang">
+        ⚠ {{ errors.legend }}
+      </p>
+    </div>
+
+    <!-- Envoi du formulaire et retour à l'écran 1 -->
+    <div class="flex flex-wrap items-center gap-5">
+      <!-- type="submit" : déclenche l'événement submit du formulaire, donc onSubmit() -->
+      <button
+        type="submit"
+        class="border-2 border-sang bg-sang px-5 py-2 font-display text-2xl tracking-widest text-papier hover:brightness-110"
+      >
+        ☠ Invoquer
+      </button>
+      <!-- RouterLink : retour sans recharger la page (et sans rien ajouter) -->
+      <RouterLink to="/" class="text-encre/70 hover:text-sang"
+        >← Retour au bestiaire</RouterLink
+      >
+    </div>
+  </form>
+</template>
+</file>
+
+<file path="src/main.js">
+// =============================================================================
+// main.js — Point d'entrée de l'application
+// -----------------------------------------------------------------------------
+// C'est le premier fichier exécuté (index.html le charge). Il :
+//   1. charge les styles globaux (Tailwind + décor du template) ;
+//   2. crée l'application Vue à partir du composant racine App.vue ;
+//   3. branche les deux outils partagés : Pinia (la mémoire) et le routeur ;
+//   4. affiche l'application dans la balise <div id="app"> de index.html.
+// =============================================================================
+
+// Styles globaux : Tailwind, le thème (couleurs, polices) et le décor du template
+import "./assets/main.css";
+
+import { createApp } from "vue";
+import { createPinia } from "pinia";
+import App from "./App.vue";
+import router from "./router";
+
+// Création de l'application à partir du composant racine
+const app = createApp(App);
+
+// Pinia est installé au démarrage, jamais dans une vue chargée à la demande :
+// toutes les vues partagent ainsi la même mémoire.
+app.use(createPinia());
+
+// Le routeur associe chaque adresse (#/ et #/invoquer) à une vue
+app.use(router);
+
+// Affichage de l'application dans <div id="app"> (voir index.html)
+app.mount("#app");
+</file>
+
+<file path="package.json">
+{
+  "name": "bestiaire-lac-noir",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "pinia": "^4.1.0",
+    "tailwindcss": "^4.3.5",
+    "vue": "^3.5.42",
+    "vue-router": "^5.6.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.0.8",
+    "vite": "^8.2.2",
+    "vite-plugin-vue-devtools": "^8.2.1"
+  },
+  "engines": {
+    "node": "^22.18.0 || >=24.12.0"
+  }
+}
+</file>
+
+<file path="src/App.vue">
+<!--
+  App.vue — Composant racine
+  Il sert de cadre commun aux deux écrans : l'en-tête et le pied de page
+  restent affichés en permanence ; seul le contenu de <RouterView /> change
+  selon l'adresse. App.vue ne lit pas le store : il ne fait que la mise en page.
+-->
+<script setup>
+// Avec <script setup>, un composant importé est directement utilisable
+// dans le template, sans autre déclaration.
+import AppHeader from "./components/AppHeader.vue";
+</script>
+
+<template>
+  <!-- L'en-tête reste en dehors des vues : il est visible sur les deux écrans -->
+  <AppHeader />
+
+  <!-- Zone où le routeur affiche la vue de la route active -->
+  <main class="mx-auto max-w-6xl px-4 py-10">
+    <!-- BestiaryView sur #/, InvocationView sur #/invoquer (voir router/index.js) -->
+    <RouterView />
+  </main>
+
+  <!-- Pied de page fixe, repris du template -->
+  <footer
+    class="mt-20 border-t-4 border-double border-papier/50 bg-abysse/70 py-8 text-center"
+  >
+    <p class="font-title text-3xl text-ocre">— Fin ? —</p>
+    <p class="mt-2 font-display text-lg tracking-widest text-papier/60">
+      EAFC Charlemagne · Défi Framework côté client
+    </p>
+  </footer>
+</template>
+</file>
+
+<file path="src/stores/bestiary.js">
+// =============================================================================
+// stores/bestiary.js — La mémoire commune de l'application (store Pinia)
+// -----------------------------------------------------------------------------
+// Tous les composants qui ont besoin des monstres lisent et modifient les
+// données ICI, et nulle part ailleurs. Le store est organisé en trois parties :
+//   1. ÉTAT             : la seule donnée retenue → la liste `creatures` ;
+//   2. VALEURS DÉDUITES : ce qui se calcule à partir de l'état (favoris, totaux…) ;
+//   3. GESTES           : les fonctions qui modifient l'état (favori, bannir, ajouter).
+// S'y ajoute la sauvegarde dans le navigateur (localStorage), pour que rien
+// ne soit perdu au rechargement de la page.
+//
+// Forme d'une créature :
+//   { id, name, type, hp, attack, defense, legend, isFavorite }
+// =============================================================================
+
+import { ref, computed, watch } from "vue";
+import { defineStore } from "pinia";
+
+// Clé de sauvegarde dans le navigateur. Le « v1 » est la version du format :
+// si la forme des données change un jour, on passera à « v2 » et les anciennes
+// données seront simplement ignorées.
+const STORAGE_KEY = "bestiaire-v1";
+
+// Les six monstres du README. C'est une fonction, pour obtenir une liste neuve
+// à chaque appel (utile pour repartir des valeurs de départ).
+// Au premier lancement, aucun monstre n'est en favori (isFavorite: false).
+function startingCreatures() {
+  return [
+    {
+      id: 1,
+      name: "La Chose des roseaux",
+      type: "Marais",
+      hp: 40,
+      attack: 12,
+      defense: 6,
+      legend: "Ça bruisse dans les roseaux. Et ce n'est pas le vent.",
+      isFavorite: false,
+    },
+    {
+      id: 2,
+      name: "Le Veilleur du phare",
+      type: "Spectre",
+      hp: 55,
+      attack: 18,
+      defense: 4,
+      legend: "Son faisceau balaie le lac. Il cherche quelqu'un.",
+      isFavorite: false,
+    },
+    {
+      id: 3,
+      name: "L'Écailleux du lac noir",
+      type: "Lac",
+      hp: 80,
+      attack: 25,
+      defense: 15,
+      legend: "Venue des profondeurs, elle n'a jamais pardonné aux baigneurs.",
+      isFavorite: false,
+    },
+    {
+      id: 4,
+      name: "La Momie du grenier",
+      type: "Spectre",
+      hp: 35,
+      attack: 15,
+      defense: 20,
+      legend: "Enroulée de bandelettes, elle attend dans la poussière.",
+      isFavorite: false,
+    },
+    {
+      id: 5,
+      name: "Le Loup-garou du brouillard",
+      type: "Bête",
+      hp: 120,
+      attack: 22,
+      defense: 18,
+      legend: "On l'entend hurler quand la brume monte du marais.",
+      isFavorite: false,
+    },
+    {
+      id: 6,
+      name: "Le Savant maudit",
+      type: "Savant",
+      hp: 70,
+      attack: 30,
+      defense: 10,
+      legend: "Il voulait réveiller les morts. Il a réveillé pire.",
+      isFavorite: false,
+    },
+  ];
+}
+
+// Vérifie qu'un objet a bien la forme d'une créature
+// Sert à refuser une sauvegarde abîmée ou venant d'une ancienne version.
+function isValidCreature(c) {
+  return (
+    c !== null &&
+    typeof c === "object" &&
+    Number.isInteger(c.id) &&
+    typeof c.name === "string" &&
+    typeof c.type === "string" &&
+    typeof c.legend === "string" &&
+    Number.isInteger(c.hp) &&
+    Number.isInteger(c.attack) &&
+    Number.isInteger(c.defense) &&
+    typeof c.isFavorite === "boolean"
+  );
+}
+
+// Lit la sauvegarde. Si elle est absente, illisible ou d'un ancien format,
+// on repart des monstres de départ au lieu de planter.
+// Trois cas possibles :
+//   - rien dans le navigateur (premier lancement)  → monstres de départ ;
+//   - une liste valide                             → on la reprend telle quelle ;
+//   - du texte illisible ou une liste mal formée   → monstres de départ.
+function loadCreatures() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved === null) return startingCreatures(); // mémoire vide
+
+    // localStorage ne stocke que du texte : on le retransforme en objets
+    const data = JSON.parse(saved);
+    // Une liste vide est acceptée : elle signifie que tous les monstres ont été bannis
+    if (Array.isArray(data) && data.every(isValidCreature)) return data;
+  } catch {
+    // JSON illisible : on ignore la sauvegarde
+  }
+  return startingCreatures(); // données périmées ou abîmées
+}
+
+// Le store, défini « à la manière Composition API » : une fonction qui crée
+// l'état (ref), les valeurs déduites (computed) et les gestes (fonctions),
+// puis renvoie ce que les composants ont le droit d'utiliser.
+// Pinia est installé au démarrage (main.js) ; ce store-ci est créé à sa
+// première utilisation, puis partagé par tous les composants.
+export const useBestiaryStore = defineStore("bestiary", () => {
+  // ---------------------------------------------------------------------------
+  // 1. ÉTAT
+  // ---------------------------------------------------------------------------
+  // ÉTAT : la seule donnée retenue, relue depuis le navigateur au démarrage du store.
+  // « Est favori » vit sur chaque créature (isFavorite) : bannir un monstre
+  // le retire donc automatiquement des favoris, sans rien à synchroniser.
+  const creatures = ref(loadCreatures());
+
+  // SAUVEGARDE : à chaque changement (ajout, bannissement, favori…),
+  // on réécrit la liste dans le navigateur. « deep » surveille aussi
+  // les changements à l'intérieur de chaque créature (isFavorite).
+  // JSON.stringify transforme la liste en texte, seul format accepté par localStorage.
+  watch(
+    creatures,
+    (value) => localStorage.setItem(STORAGE_KEY, JSON.stringify(value)),
+    { deep: true },
+  );
+
+  // ---------------------------------------------------------------------------
+  // 2. VALEURS DÉDUITES
+  // ---------------------------------------------------------------------------
+  // VALEURS DÉDUITES : toujours recalculées, jamais stockées (ni sauvegardées)
+  // Vue les recalcule automatiquement dès qu'une créature change :
+  // elles sont donc toujours justes.
+
+  // Les créatures marquées comme favorites
+  const favorites = computed(() => creatures.value.filter((c) => c.isFavorite));
+  // Le nombre de favoris (utilisé par le résumé ET par l'en-tête)
+  const favoritesCount = computed(() => favorites.value.length);
+  // La somme des PV des favoris (reduce part de 0 et additionne chaque valeur)
+  const totalHp = computed(() =>
+    favorites.value.reduce((sum, c) => sum + c.hp, 0),
+  );
+  // La somme des attaques des favoris
+  const totalAttack = computed(() =>
+    favorites.value.reduce((sum, c) => sum + c.attack, 0),
+  );
+  // Sans favori, on renvoie 0 au lieu de diviser par 0 (ce qui donnerait NaN)
+  // L'arrondi à une décimale se fait à l'affichage (FavoritesAside : toFixed(1)).
+  const averageAttack = computed(() =>
+    favoritesCount.value === 0 ? 0 : totalAttack.value / favoritesCount.value,
+  );
+
+  // ---------------------------------------------------------------------------
+  // 3. GESTES
+  // ---------------------------------------------------------------------------
+  // GESTES
+  // Ajoute ou retire un monstre des favoris
+  // Appelé par la carte (bouton favori) et par le résumé (bouton ✕).
+  function toggleFavorite(id) {
+    const creature = creatures.value.find((c) => c.id === id);
+    if (creature) creature.isFavorite = !creature.isFavorite;
+  }
+
+  // Supprime un monstre du bestiaire. S'il était favori,
+  // il disparaît aussi des favoris, puisque l'information vit sur lui.
+  // filter crée une NOUVELLE liste sans ce monstre et remplace l'ancienne :
+  // c'est pourquoi les composants lisent `store.creatures` sans déstructurer le store.
+  function remove(id) {
+    creatures.value = creatures.value.filter((c) => c.id !== id);
+  }
+
+  // Ajoute un nouveau monstre (déjà validé par le formulaire).
+  // Identifiant unique : le plus grand id existant + 1 (ou 1 si la liste est vide).
+  // Le 0 dans Math.max sert de valeur de départ quand la liste est vide.
+  // Le nouveau monstre n'est jamais favori à sa création.
+  function add(creature) {
+    const maxId = Math.max(0, ...creatures.value.map((c) => c.id));
+    creatures.value.push({ ...creature, id: maxId + 1, isFavorite: false });
+  }
+
+  // Ce que les composants peuvent utiliser : l'état, les valeurs déduites et les gestes
+  return {
+    creatures,
+    favorites,
+    favoritesCount,
+    totalHp,
+    totalAttack,
+    averageAttack,
+    toggleFavorite,
+    remove,
+    add,
+  };
+});
+</file>
+
+</files>

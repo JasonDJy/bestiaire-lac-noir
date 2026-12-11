@@ -1,6 +1,17 @@
+/* =============================================================================
+   main.css — Styles globaux de l'application (importé une seule fois dans main.js)
+   1. Tailwind et le thème du template (couleurs, polices) ;
+   2. le décor : fond, grain de pellicule, vignettage ;
+   3. trois classes réutilisables : .paper, .film, .poster-title.
+   ============================================================================= */
+
+/* Charge Tailwind (traité au build par le plugin @tailwindcss/vite, voir vite.config.js) */
 @import "tailwindcss";
 
 /* Thème du template : polices et couleurs personnalisées */
+/* @theme (Tailwind v4) : équivalent du tailwind.config du template.
+   Chaque variable crée des classes : --font-title → font-title,
+   --color-ocre → text-ocre, bg-ocre, border-ocre, etc. */
 @theme {
   --font-title: "Creepster", cursive;
   --font-display: "Bebas Neue", sans-serif;
@@ -16,6 +27,7 @@
   --color-ocre: #d9a441;
 }
 
+/* Fond de la page : dégradé vert-noir, fixe pendant le défilement */
 body {
   background: radial-gradient(
     ellipse at 50% -10%,
@@ -52,6 +64,8 @@ body::after {
   );
 }
 
+/* Léger scintillement du grain, désactivé si l'utilisateur
+   a demandé à réduire les animations dans son système */
 @media (prefers-reduced-motion: no-preference) {
   @keyframes flicker {
     0%,
